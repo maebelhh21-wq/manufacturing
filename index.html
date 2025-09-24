@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopFlow | Manufacturing Ops</title>
+  <style>
+    /* ===== RESET & BASE STYLES ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    /* ===== TABS ===== */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: #2980b9;
+    }
+
+    /* ===== PANELS ===== */
+    .panel {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #2c3e50;
+    }
+
+    /* ===== FORMS & INPUTS ===== */
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #219653;
+    }
+    .btn-danger {
+      background: #e74c3c;
+    }
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+
+    /* ===== TABLES ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #f8f9fa;
+      color: #2c3e50;
+    }
+    tr:hover {
+      background: #f1f8ff;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .tabs {
+        flex-direction: column;
+      }
+      .tab-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏭 ShopFlow</h1>
+      <p>Manufacturing Operations Dashboard</p>
+    </header>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="inventory">Inventory</button>
+      <button class="tab-btn" data-tab="scheduling">Production Scheduling</button>
+      <button class="tab-btn" data-tab="quality">Quality Control</button>
+      <button class="tab-btn" data-tab="maintenance">Equipment Maintenance</button>
+      <button class="tab-btn" data-tab="workforce">Workforce Coordination</button>
+      <button class="tab-btn" data-tab="workorders">Work Orders</button>
+    </div>
+
+    <!-- INVENTORY PANEL -->
+    <div id="inventory" class="panel active">
+      <h2>📦 Inventory Management</h2>
+      <div class="form-group">
+        <label>Item Name</label>
+        <input type="text" id="inv-item" placeholder="e.g., Steel Rods">
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="inv-qty" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="inv-location" placeholder="e.g., Rack A-3">
+      </div>
+      <button onclick="addInventory()">Add Item</button>
+
+      <table id="inventory-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Location</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- PRODUCTION SCHEDULING -->
+    <div id="scheduling" class="panel">
+      <h2>📅 Production Scheduling</h2>
+      <div class="form-group">
+        <label>Product</label>
+        <input type="text" id="prod-product" placeholder="e.g., Widget Model X">
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="prod-date">
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="prod-qty" placeholder="100">
+      </div>
+      <button onclick="addProduction()">Schedule Job</button>
+
+      <table id="schedule-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Due Date</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- QUALITY CONTROL -->
+    <div id="quality" class="panel">
+      <h2>🔍 Quality Control</h2>
+      <div class="form-group">
+        <label>Work Order ID</label>
+        <input type="text" id="qc-wo" placeholder="WO-101">
+      </div>
+      <div class="form-group">
+        <label>Inspector</label>
+        <input type="text" id="qc-inspector" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label>Result</label>
+        <select id="qc-result">
+          <option value="Pass">Pass</option>
+          <option value="Fail">Fail</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="qc-notes" rows="2"></textarea>
+      </div>
+      <button onclick="addQualityCheck()">Log Inspection</button>
+
+      <table id="quality-table">
+        <thead>
+          <tr>
+            <th>WO ID</th>
+            <th>Inspector</th>
+            <th>Result</th>
+            <th>Notes</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- EQUIPMENT MAINTENANCE -->
+    <div id="maintenance" class="panel">
+      <h2>🔧 Equipment Maintenance</h2>
+      <div class="form-group">
+        <label>Machine</label>
+        <input type="text" id="maint-machine" placeholder="CNC Lathe #3">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="maint-type">
+          <option value="Preventive">Preventive</option>
+          <option value="Corrective">Corrective</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Technician</label>
+        <input type="text" id="maint-tech" placeholder="Alice Smith">
+      </div>
+      <button onclick="addMaintenance()">Log Maintenance</button>
+
+      <table id="maintenance-table">
+        <thead>
+          <tr>
+            <th>Machine</th>
+            <th>Type</th>
+            <th>Technician</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- WORKFORCE COORDINATION -->
+    <div id="workforce" class="panel">
+      <h2>👷 Workforce Coordination</h2>
+      <div class="form-group">
+        <label>Employee Name</label>
+        <input type="text" id="wf-name" placeholder="Maria Garcia">
+      </div>
+      <div class="form-group">
+        <label>Shift</label>
+        <select id="wf-shift">
+          <option value="Morning (6AM-2PM)">Morning (6AM-2PM)</option>
+          <option value="Afternoon (2PM-10PM)">Afternoon (2PM-10PM)</option>
+          <option value="Night (10PM-6AM)">Night (10PM-6AM)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Assigned Task</label>
+        <input type="text" id="wf-task" placeholder="Assembly Line B">
+      </div>
+      <button onclick="addWorkforce()">Assign Shift</button>
+
+      <table id="workforce-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Shift</th>
+            <th>Task</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- WORK ORDERS -->
+    <div id="workorders" class="panel">
+      <h2>📋 Work Order Management</h2>
+      <div class="form-group">
+        <label>Order ID</label>
+        <input type="text" id="wo-id" placeholder="WO-205">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="wo-desc" placeholder="Produce 500 units of Part A">
+      </div>
+      <div class="form-group">
+        <label>Assigned To</label>
+        <input type="text" id="wo-assign" placeholder="Team Alpha">
+      </div>
+      <button onclick="addWorkOrder()">Create Work Order</button>
+
+      <table id="workorder-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Description</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // ===== TAB SWITCHING =====
+    document.querySelectorAll('.tab-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        // Remove active class from all
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        
+        // Add active to clicked
+        button.classList.add('active');
+        const tabId = button.getAttribute('data-tab');
+        document.getElementById(tabId).classList.add('active');
+      });
+    });
+
+    // ===== DATA STORAGE =====
+    const STORAGE_KEYS = {
+      inventory: 'shopflow_inventory',
+      production: 'shopflow_production',
+      quality: 'shopflow_quality',
+      maintenance: 'shopflow_maintenance',
+      workforce: 'shopflow_workforce',
+      workorders: 'shopflow_workorders'
+    };
+
+    function loadData(key) {
+      const data = localStorage.getItem(STORAGE_KEYS[key]);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveData(key, data) {
+      localStorage.setItem(STORAGE_KEYS[key], JSON.stringify(data));
+    }
+
+    // ===== INVENTORY =====
+    function addInventory() {
+      const item = document.getElementById('inv-item').value;
+      const qty = document.getElementById('inv-qty').value;
+      const loc = document.getElementById('inv-location').value;
+      if (!item || !qty) return alert('Please fill all fields');
+      
+      const inventory = loadData('inventory');
+      inventory.push({ id: Date.now(), item, qty, location: loc });
+      saveData('inventory', inventory);
+      renderInventory();
+      document.getElementById('inv-item').value = '';
+      document.getElementById('inv-qty').value = '';
+      document.getElementById('inv-location').value = '';
+    }
+
+    function deleteInventory(id) {
+      const inventory = loadData('inventory').filter(i => i.id != id);
+      saveData('inventory', inventory);
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const table = document.querySelector('#inventory-table tbody');
+      table.innerHTML = '';
+      const inventory = loadData('inventory');
+      inventory.forEach(i => {
+        const row = table.insertRow();
+        row.innerHTML = `
+          <td>${i.item}</td>
+          <td>${i.qty}</td>
+          <td>${i.location}</td>
+          <td><button class="btn-danger" onclick="deleteInventory(${i.id})">Delete</button></td>
+        `;
+      });
+    }
+
+    // ===== PRODUCTION SCHEDULING =====
+    function addProduction() {
+      const product = document.getElementById('prod-product').value;
+      const date = document.getElementById('prod-date').value;
+      const qty = document.getElementById('prod-qty').value;
+      if (!product || !date || !qty) return alert('Fill all fields');
+      
+      const jobs = loadData('production');
+      jobs.push({ id: Date.now(), product, date, qty, status: 'Scheduled' });
+      saveData('production', jobs);
+      renderProduction();
+      ['prod-product', 'prod-date', 'prod-qty'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function updateProductionStatus(id, status) {
+      const jobs = loadData('production');
+      const job = jobs.find(j => j.id == id);
+      if (job) job.status = status;
+      saveData('production', jobs);
+      renderProduction();
+    }
+
+    function renderProduction() {
+      const table = document.querySelector('#schedule-table tbody');
+      table.innerHTML = '';
+      const jobs = loadData('production');
+      jobs.forEach(j => {
+        const row = table.insertRow();
+        row.innerHTML = `
+          <td>${j.product}</td>
+          <td>${j.date}</td>
+          <td>${j.qty}</td>
+          <td>${j.status}</td>
+          <td>
+            <button onclick="updateProductionStatus(${j.id}, 'In Progress')">Start</button>
+            <button onclick="updateProductionStatus(${j.id}, 'Completed')">Complete</button>
+          </td>
+        `;
+      });
+    }
+
+    // ===== QUALITY CONTROL =====
+    function addQualityCheck() {
+      const wo = document.getElementById('qc-wo').value;
+      const inspector = document.getElementById('qc-inspector').value;
+      const result = document.getElementById('qc-result').value;
+      const notes = document.getElementById('qc-notes').value;
+      if (!wo || !inspector) return alert('WO ID and Inspector required');
+      
+      const checks = loadData('quality');
+      checks.push({
+        id: Date.now(),
+        wo,
+        inspector,
+        result,
+        notes,
+        date: new Date().toISOString().split('T')[0]
+      });
+      saveData('quality', checks);
+      renderQuality();
+      ['qc-wo', 'qc-inspector', 'qc-notes'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderQuality() {
+      const table = document.querySelector('#quality-table tbody');
+      table.innerHTML = '';
+      const checks = loadData('quality');
+      checks.forEach(q => {
+        const row = table.insertRow();
+        row.innerHTML = `
+          <td>${q.wo}</td>
+          <td>${q.inspector}</td>
+          <td style="color: ${q.result === 'Pass' ? 'green' : 'red'}">${q.result}</td>
+          <td>${q.notes || '-'}</td>
+          <td>${q.date}</td>
+        `;
+      });
+    }
+
+    // ===== MAINTENANCE =====
+    function addMaintenance() {
+      const machine = document.getElementById('maint-machine').value;
+      const type = document.getElementById('maint-type').value;
+      const tech = document.getElementById('maint-tech').value;
+      if (!machine || !tech) return alert('Machine and Technician required');
+      
+      const logs = loadData('maintenance');
+      logs.push({
+        id: Date.now(),
+        machine,
+        type,
+        technician: tech,
+        date: new Date().toISOString().split('T')[0]
+      });
+      saveData('maintenance', logs);
+      renderMaintenance();
+      ['maint-machine', 'maint-tech'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function deleteMaintenance(id) {
+      const logs = loadData('maintenance').filter(m => m.id != id);
+      saveData('maintenance', logs);
+      renderMaintenance();
+    }
+
+    function renderMaintenance() {
+      const table = document.querySelector('#maintenance-table tbody');
+      table.innerHTML = '';
+      const logs = loadData('maintenance');
+      logs.forEach(m => {
+        const row = table.insertRow();
+        row.innerHTML = `
+          <td>${m.machine}</td>
+          <td>${m.type}</td>
+          <td>${m.technician}</td>
+          <td>${m.date}</td>
+          <td><button class="btn-danger" onclick="deleteMaintenance(${m.id})">Delete</button></td>
+        `;
+      });
+    }
+
+    // ===== WORKFORCE =====
+    function addWorkforce() {
+      const name = document.getElementById('wf-name').value;
+      const shift = document.getElementById('wf-shift').value;
+      const task = document.getElementById('wf-task').value;
+      if (!name || !task) return alert('Name and Task required');
+      
+      const staff = loadData('workforce');
+      staff.push({ id: Date.now(), name, shift, task });
+      saveData('workforce', staff);
+      renderWorkforce();
+      ['wf-name', 'wf-task'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function deleteWorkforce(id) {
+      const staff = loadData('workforce').filter(s => s.id != id);
+      saveData('workforce', staff);
+      renderWorkforce();
+    }
+
+    function renderWorkforce() {
+      const table = document.querySelector('#workforce-table tbody');
+      table.innerHTML = '';
+      const staff = loadData('workforce');
+      staff.forEach(s => {
+        const row = table.insertRow();
+        row.innerHTML = `
+          <td>${s.name}</td>
+          <td>${s.shift}</td>
+          <td>${s.task}</td>
+          <td><button class="btn-danger" onclick="deleteWorkforce(${s.id})">Remove</button></td>
+        `;
+      });
+    }
+
+    // ===== WORK ORDERS =====
+    function addWorkOrder() {
+      const id = document.getElementById('wo-id').value;
+      const desc = document.getElementById('wo-desc').value;
+      const assign = document.getElementById('wo-assign').value;
+      if (!id || !desc) return alert('Order ID and Description required');
+      
+      const orders = loadData('workorders');
+      orders.push({ id: Date.now(), orderId: id, desc, assign, status: 'Open' });
+      saveData('workorders', orders);
+      renderWorkOrders();
+      ['wo-id', 'wo-desc', 'wo-assign'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function updateWorkOrderStatus(id, status) {
+      const orders = loadData('workorders');
+      const order = orders.find(o => o.id == id);
+      if (order) order.status = status;
+      saveData('workorders', orders);
+      renderWorkOrders();
+    }
+
+    function deleteWorkOrder(id) {
+      const orders = loadData('workorders').filter(o => o.id != id);
+      saveData('workorders', orders);
+      renderWorkOrders();
+    }
+
+    function renderWorkOrders() {
+      const table = document.querySelector('#workorder-table tbody');
+      table.innerHTML = '';
+      const orders = loadData('workorders');
+      orders.forEach(o => {
+        const row = table.insertRow();
+        row.innerHTML = `
+          <td>${o.orderId}</td>
+          <td>${o.desc}</td>
+          <td>${o.assign || '-'}</td>
+          <td>${o.status}</td>
+          <td>
+            <button onclick="updateWorkOrderStatus(${o.id}, 'In Progress')">Start</button>
+            <button onclick="updateWorkOrderStatus(${o.id}, 'Completed')">Complete</button>
+            <button class="btn-danger" onclick="deleteWorkOrder(${o.id})">Delete</button>
+          </td>
+        `;
+      });
+    }
+
+    // ===== INITIAL RENDER =====
+    window.onload = () => {
+      renderInventory();
+      renderProduction();
+      renderQuality();
+      renderMaintenance();
+      renderWorkforce();
+      renderWorkOrders();
+    };
+  </script>
+</body>
+</html>
